@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+out-tsc/
+tmp/
+coverage/
+*.tsbuildinfo
+
+# Nx
+.nx/cache/
+.nx/workspace-data/
+
+# Angular
+.angular/
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# AWS CDK
+cdk.out/
+cdk.context.json.bak
+
+# testing
+test-results/
+playwright-report/
+blob-report/
+
+# env and secrets (keep the templates)
+.env*
+!.env.example
+*.pem
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
