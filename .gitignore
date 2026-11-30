@@ -41,3 +41,7 @@ blob-report/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+__screenshots__/
+vitest.config.*.timestamp*
+.vitest

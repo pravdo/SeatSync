@@ -28,12 +28,29 @@ functions/tickets/     Lambda — PDF/QR tickets, email
 libs/contracts/        JSON Schemas for events → generated TS types + C# records
 libs/shared-nest/      logging, outbox, idempotency, auth
 infra/                 AWS CDK app
-docs/                  ADRs, diagrams
+docs/                  diagrams
+```
+
+## Run locally
+
+Prerequisites: Node 24 (`nvm use`), pnpm 11, .NET 10 SDK, Docker or Podman.
+
+```bash
+pnpm install
+docker compose up -d                          # Postgres + DynamoDB Local
+pnpm nx run-many -t serve --parallel=6        # web :4200, catalog :3001, booking :3002, analytics :3003, payments :3004
+```
+
+Each service answers `GET /<service>/health`, e.g. http://localhost:3001/catalog/health.
+
+```bash
+pnpm nx run-many -t lint test build          # everything, including the .NET service
+pnpm nx affected -t lint test build          # only what your branch changed
 ```
 
 ## Roadmap
 
-0. Foundations (repo scaffold ✅, decisions → ADRs)
+0. Foundations ✅
 1. Walking skeleton (Nx, CDK, CI/CD with OIDC, Cognito, health endpoints)
 2. Catalog + browse UI
 3. Seat holds + live seat map
@@ -42,7 +59,3 @@ docs/                  ADRs, diagrams
 6. Organizer dashboard + read model
 7. AI features (natural-language search, organizer copilot)
 8. Hardening (load test, tracing, chaos test) + showcase
-
-## Docs
-
-- [Architecture decision records](docs/adr)

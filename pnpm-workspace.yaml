@@ -1,6 +1,8 @@
-packages:
-  - apps/*
-  - services/*
-  - functions/*
-  - libs/*
-  - infra
+allowBuilds:
+  nx: true
+  "@parcel/watcher": false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+  unrs-resolver: false
+  "@nestjs/core": false
