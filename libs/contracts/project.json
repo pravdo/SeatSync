@@ -1,0 +1,35 @@
+{
+  "name": "contracts",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/contracts/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "json2ts -i 'libs/contracts/schemas/**/*.json' -o libs/contracts/src/generated --additionalProperties false --format false --bannerComment '// Generated from libs/contracts/schemas by `nx run contracts:generate`. Do not edit.'",
+          "prettier --write libs/contracts/src/generated --log-level warn",
+          "dotnet run libs/contracts/scripts/generate-cs.cs"
+        ],
+        "parallel": false
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["generate"],
+      "options": {
+        "command": "test -z \"$(git status --porcelain -- libs/contracts/src/generated libs/contracts/dotnet/SeatSync.Contracts/Generated)\" || (git status --short -- libs/contracts/src/generated libs/contracts/dotnet/SeatSync.Contracts/Generated; echo 'Generated contracts are out of date: run nx run contracts:generate and commit the result.'; exit 1)"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "options": {
+        "command": "tsc -p libs/contracts/tsconfig.json"
+      }
+    }
+  }
+}

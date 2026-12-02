@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:seatsync:envelope:v1",
+  "title": "EventEnvelope",
+  "description": "Wrapper shared by every domain event. The payload in `data` is described by the schema for `type` + `version`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "version", "occurredAt", "correlationId", "source", "data"],
+  "properties": {
+    "id": {
+      "description": "Unique per event. Consumers use it to ignore duplicate deliveries.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "description": "<context>.<EventName>, e.g. catalog.EventPublished.",
+      "type": "string",
+      "pattern": "^[a-z]+\\.[A-Z][A-Za-z]+$"
+    },
+    "version": {
+      "description": "Payload schema version. A breaking change adds a new version.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "correlationId": {
+      "description": "Flows from the originating HTTP request through every event it causes.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "source": {
+      "description": "The service that published the event.",
+      "type": "string",
+      "enum": ["catalog", "booking", "payments", "tickets", "analytics"]
+    },
+    "data": {
+      "description": "The payload, validated separately against the schema for this type and version.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}
