@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/libs/" />
+  <Folder Name="/libs/contracts/">
+    <Project Path="libs/contracts/dotnet/SeatSync.Contracts.Tests/SeatSync.Contracts.Tests.csproj" />
+    <Project Path="libs/contracts/dotnet/SeatSync.Contracts/SeatSync.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/services/" />
+  <Folder Name="/services/payments/">
+    <Project Path="services/payments/src/Payments.Api/Payments.Api.csproj" />
+    <Project Path="services/payments/tests/Payments.Api.Tests/Payments.Api.Tests.csproj" />
+  </Folder>
+</Solution>

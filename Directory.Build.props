@@ -1,5 +1,5 @@
 <Project>
-  <!-- Applies to every project in services/payments. -->
+  <!-- Applies to every .NET project in the repo. -->
   <PropertyGroup>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>

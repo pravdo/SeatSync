@@ -1,0 +1,25 @@
+{
+  "id": "4f6c2a1e-9b7d-4c3a-8e21-5d0f7a9b3c11",
+  "type": "catalog.EventPublished",
+  "version": 1,
+  "occurredAt": "2026-12-01T18:30:00Z",
+  "correlationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "source": "catalog",
+  "data": {
+    "eventId": "7d9e8f10-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
+    "organizerId": "0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    "title": "Sofia Jazz Night",
+    "startsAt": "2026-12-19T20:00:00+02:00",
+    "venue": {
+      "venueId": "b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e",
+      "name": "Studio 5",
+      "city": "Sofia"
+    },
+    "currency": "EUR",
+    "priceTiers": [
+      { "tierId": "standard", "name": "Standard", "priceMinor": 2500 },
+      { "tierId": "vip", "name": "VIP", "priceMinor": 4500 }
+    ],
+    "seatCount": 120
+  }
+}
