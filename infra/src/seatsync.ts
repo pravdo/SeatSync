@@ -1,0 +1,56 @@
+import { Tags, Validations, type App, type Environment } from "aws-cdk-lib";
+import { Runtime, type Code } from "aws-cdk-lib/aws-lambda";
+import { AwsSolutionsChecks } from "cdk-nag";
+import { config } from "./config.ts";
+import { ServiceStack } from "./service-stack.ts";
+import { SharedStack } from "./shared-stack.ts";
+import { WebStack } from "./web-stack.ts";
+
+export interface SeatSyncOptions {
+  env: Environment;
+  alertEmail: string;
+  /** The deployment package for each service. */
+  code: Record<"catalog" | "booking" | "analytics" | "payments", Code>;
+}
+
+/** Adds every SeatSync stack to the app. Used by main.ts and by the tests. */
+export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions) {
+  const web = new WebStack(app, "SeatSync-Web", { env });
+  const shared = new SharedStack(app, "SeatSync-Shared", {
+    env,
+    webOrigin: web.origin,
+    alertEmail,
+  });
+
+  const node = {
+    runtime: Runtime.NODEJS_24_X,
+    handler: "lambda.handler",
+    // Stack traces point at the TypeScript source instead of the bundle.
+    environment: { NODE_OPTIONS: "--enable-source-maps" },
+  };
+  const services = [
+    { service: "catalog", ...node, code: code.catalog },
+    { service: "booking", ...node, code: code.booking },
+    { service: "analytics", ...node, code: code.analytics },
+    {
+      service: "payments",
+      runtime: Runtime.DOTNET_10,
+      handler: "Payments.Api",
+      code: code.payments,
+    },
+  ];
+  const serviceStacks = services.map(
+    (props) =>
+      new ServiceStack(app, `SeatSync-${props.service[0].toUpperCase()}${props.service.slice(1)}`, {
+        env,
+        ...props,
+        api: shared.api,
+        jwtAuthorizer: shared.jwtAuthorizer,
+      }),
+  );
+
+  for (const [key, value] of Object.entries(config.tags)) Tags.of(app).add(key, value);
+  Validations.of(app).addPlugins(new AwsSolutionsChecks(app));
+
+  return { web, shared, serviceStacks };
+}

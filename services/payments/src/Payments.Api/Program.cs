@@ -1,4 +1,9 @@
 var builder = WebApplication.CreateBuilder(args);
+
+// On AWS Lambda, requests arrive as API Gateway HTTP API events instead of over Kestrel.
+// Outside Lambda this does nothing, so `dotnet run` still starts a normal web server.
+builder.Services.AddAWSLambdaHosting(LambdaEventSource.HttpApi);
+
 var app = builder.Build();
 
 // Same prefix locally and behind API Gateway: /payments/...
