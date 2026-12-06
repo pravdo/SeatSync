@@ -14,7 +14,7 @@ writeFileSync(path.join(dir, "placeholder.txt"), "test");
 const code = () => Code.fromAsset(dir);
 
 const app = new App();
-const { web, shared, serviceStacks } = addSeatSync(app, {
+const { web, shared, serviceStacks, github } = addSeatSync(app, {
   env: { account: "111111111111", region: "eu-central-1" },
   alertEmail: "alerts@example.com",
   code: { catalog: code(), booking: code(), analytics: code(), payments: code() },
@@ -22,11 +22,11 @@ const { web, shared, serviceStacks } = addSeatSync(app, {
 // Synth runs cdk-nag; it throws if any finding is not acknowledged with a reason.
 const assembly = app.synth();
 const template = (stack: Stack) => Template.fromStack(stack);
-const allStacks = [web, shared, ...serviceStacks];
+const allStacks = [web, shared, ...serviceStacks, github];
 
 describe("SeatSync infrastructure", () => {
   it("passes cdk-nag (AwsSolutions) with no unacknowledged findings", () => {
-    expect(assembly.stacks).toHaveLength(6);
+    expect(assembly.stacks).toHaveLength(7);
   });
 
   it("keeps every log group for 14 days", () => {
@@ -126,5 +126,43 @@ describe("SeatSync infrastructure", () => {
       },
     });
     site.resourceCountIs("AWS::CloudFront::OriginAccessControl", 1);
+  });
+
+  it("lets only GitHub Actions on pravdo/SeatSync main assume the deploy role", () => {
+    template(github).hasResourceProperties("AWS::IAM::Role", {
+      AssumeRolePolicyDocument: {
+        Statement: [
+          {
+            Action: "sts:AssumeRoleWithWebIdentity",
+            Effect: "Allow",
+            Condition: {
+              StringEquals: {
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:sub":
+                  "repo:pravdo/SeatSync:ref:refs/heads/main",
+              },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("gives the deploy role nothing but the CDK bootstrap roles", () => {
+    const policies = Object.values(template(github).findResources("AWS::IAM::Policy"));
+    expect(policies).toHaveLength(1);
+    const statements = policies[0].Properties.PolicyDocument.Statement;
+    expect(statements).toHaveLength(1);
+    expect(statements[0]).toMatchObject({ Action: "sts:AssumeRole", Effect: "Allow" });
+    // Each ARN is a join with { Ref: AWS::Partition }, which is "aws" in this region.
+    const arns = statements[0].Resource.map((arn: { "Fn::Join": [string, unknown[]] }) =>
+      arn["Fn::Join"][1].map((part) => (typeof part === "string" ? part : "aws")).join(""),
+    );
+    expect(arns).toEqual(
+      ["deploy", "file-publishing", "lookup"].map(
+        (name) =>
+          `arn:aws:iam::111111111111:role/cdk-hnb659fds-${name}-role-111111111111-eu-central-1`,
+      ),
+    );
   });
 });

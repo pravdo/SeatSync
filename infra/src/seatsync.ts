@@ -2,6 +2,7 @@ import { Tags, Validations, type App, type Environment } from "aws-cdk-lib";
 import { Runtime, type Code } from "aws-cdk-lib/aws-lambda";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { config } from "./config.ts";
+import { GitHubStack } from "./github-stack.ts";
 import { ServiceStack } from "./service-stack.ts";
 import { SharedStack } from "./shared-stack.ts";
 import { WebStack } from "./web-stack.ts";
@@ -49,8 +50,10 @@ export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions
       }),
   );
 
+  const github = new GitHubStack(app, "SeatSync-GitHub", { env, ...config.github });
+
   for (const [key, value] of Object.entries(config.tags)) Tags.of(app).add(key, value);
   Validations.of(app).addPlugins(new AwsSolutionsChecks(app));
 
-  return { web, shared, serviceStacks };
+  return { web, shared, serviceStacks, github };
 }
