@@ -1,12 +1,9 @@
 import { Logger } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app.module";
+import { createApp } from "./app.module";
 import { SERVICE_NAME } from "./service";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  // Same prefix locally and behind API Gateway: /catalog/...
-  app.setGlobalPrefix(SERVICE_NAME);
+  const app = await createApp();
   const port = Number(process.env["PORT"] ?? 3001);
   await app.listen(port);
 

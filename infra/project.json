@@ -1,0 +1,24 @@
+{
+  "name": "infra",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "infra/src",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["catalog", "booking", "analytics", "Payments.Api"],
+  "targets": {
+    "synth": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        { "projects": ["catalog", "booking", "analytics"], "target": "build" },
+        { "projects": ["Payments.Api"], "target": "publish" }
+      ],
+      "options": { "cwd": "infra", "command": "cdk synth --quiet" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "options": { "command": "tsc -p infra/tsconfig.json" }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+import type {
+  APIGatewayProxyEventV2,
+  APIGatewayProxyStructuredResultV2,
+  Context,
+} from "aws-lambda";
+import { handler } from "./lambda";
+
+// The smallest HTTP API (payload v2) event API Gateway sends for GET /catalog/health.
+const event = {
+  version: "2.0",
+  routeKey: "GET /catalog/health",
+  rawPath: "/catalog/health",
+  rawQueryString: "",
+  headers: { host: "api.example.com" },
+  requestContext: {
+    http: { method: "GET", path: "/catalog/health", protocol: "HTTP/1.1", sourceIp: "127.0.0.1" },
+    requestId: "test",
+    stage: "$default",
+  },
+  isBase64Encoded: false,
+} as unknown as APIGatewayProxyEventV2;
+
+describe("Lambda handler", () => {
+  it("serves the health endpoint from an API Gateway event", async () => {
+    const result = (await handler(
+      event,
+      {} as Context,
+      () => undefined,
+    )) as APIGatewayProxyStructuredResultV2;
+
+    expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body ?? "")).toEqual({ status: "ok", service: "catalog" });
+  });
+});
