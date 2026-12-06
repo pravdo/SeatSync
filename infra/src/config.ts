@@ -10,5 +10,13 @@ export const config = {
   /** Caps requests per second across the whole API, so a runaway client can't run up a bill. */
   apiThrottle: { rateLimit: 50, burstLimit: 100 },
   /** Where CI deploys from (see GitHubStack). */
-  github: { repo: "pravdo/SeatSync", branch: "main" },
+  github: {
+    owner: "pravdo",
+    repo: "SeatSync",
+    // GitHub puts these numeric IDs in its OIDC token, so a re-created repo with the same name
+    // (after a rename or delete) can't deploy here. From api.github.com/repos/pravdo/SeatSync.
+    ownerId: 40321240,
+    repoId: 1473791329,
+    branch: "main",
+  },
 };

@@ -8,7 +8,10 @@ import {
 import type { Construct } from "constructs";
 
 export interface GitHubStackProps extends StackProps {
+  owner: string;
+  ownerId: number;
   repo: string;
+  repoId: number;
   branch: string;
 }
 
@@ -18,7 +21,11 @@ export interface GitHubStackProps extends StackProps {
 export class GitHubStack extends Stack {
   readonly deployRole: Role;
 
-  constructor(scope: Construct, id: string, { repo, branch, ...props }: GitHubStackProps) {
+  constructor(
+    scope: Construct,
+    id: string,
+    { owner, ownerId, repo, repoId, branch, ...props }: GitHubStackProps,
+  ) {
     super(scope, id, props);
 
     const issuer = "token.actions.githubusercontent.com";
@@ -28,12 +35,12 @@ export class GitHubStack extends Stack {
     });
 
     this.deployRole = new Role(this, "DeployRole", {
-      description: `GitHub Actions deploys from ${repo} on ${branch}`,
+      description: `GitHub Actions deploys from ${owner}/${repo} on ${branch}`,
       maxSessionDuration: Duration.hours(1),
       assumedBy: new WebIdentityPrincipal(provider.oidcProviderArn, {
         StringEquals: {
           [`${issuer}:aud`]: "sts.amazonaws.com",
-          [`${issuer}:sub`]: `repo:${repo}:ref:refs/heads/${branch}`,
+          [`${issuer}:sub`]: `repo:${owner}@${ownerId}/${repo}@${repoId}:ref:refs/heads/${branch}`,
         },
       }),
     });

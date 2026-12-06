@@ -139,7 +139,7 @@ describe("SeatSync infrastructure", () => {
               StringEquals: {
                 "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
                 "token.actions.githubusercontent.com:sub":
-                  "repo:pravdo/SeatSync:ref:refs/heads/main",
+                  "repo:pravdo@40321240/SeatSync@1473791329:ref:refs/heads/main",
               },
             },
           },
