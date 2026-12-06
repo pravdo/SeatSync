@@ -31,6 +31,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: pnpm install --frozen-lockfile
+      - run: dotnet restore SeatSync.slnx # Nx builds .NET projects with --no-restore
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       - name: Lint, typecheck, test, build and synth what changed
@@ -63,6 +64,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: pnpm install --frozen-lockfile
+      - run: dotnet restore SeatSync.slnx # Nx builds .NET projects with --no-restore
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
