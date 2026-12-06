@@ -22,13 +22,14 @@ const event = {
 
 describe("Lambda handler", () => {
   it("serves the health endpoint from an API Gateway event", async () => {
-    const result = (await handler(
-      event,
-      {} as Context,
-      () => undefined,
-    )) as APIGatewayProxyStructuredResultV2;
+    const result = (await handler(event, {} as Context)) as APIGatewayProxyStructuredResultV2;
 
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body ?? "")).toEqual({ status: "ok", service: "catalog" });
+  });
+
+  it("takes (event, context) only, as the Node 24+ Lambda runtime requires", () => {
+    // The runtime refuses to start a handler that declares a third (callback) parameter.
+    expect(handler.length).toBeLessThan(3);
   });
 });
