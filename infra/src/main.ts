@@ -6,7 +6,9 @@ import { addSeatSync } from "./seatsync.ts";
 
 const alertEmail = process.env["SEATSYNC_ALERT_EMAIL"];
 if (!alertEmail) {
-  throw new Error("Set SEATSYNC_ALERT_EMAIL to the address that should get budget alerts.");
+  throw new Error(
+    "Set SEATSYNC_ALERT_EMAIL (e.g. in infra/.env) to the address that should get budget alerts.",
+  );
 }
 
 // Built by `nx run infra:synth`, which builds the services first.
