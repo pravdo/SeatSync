@@ -9,4 +9,6 @@ export const config = {
   localWebOrigin: "http://localhost:4200",
   /** Caps requests per second across the whole API, so a runaway client can't run up a bill. */
   apiThrottle: { rateLimit: 50, burstLimit: 100 },
+  /** Where CI deploys from (see GitHubStack). */
+  github: { repo: "pravdo/SeatSync", branch: "main" },
 };

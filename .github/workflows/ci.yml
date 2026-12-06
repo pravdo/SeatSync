@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Third-party actions are pinned to a commit, so a moved tag can't change what runs here.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # nx-set-shas looks up the last successful run on main
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # nx affected compares against main
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: pnpm install --frozen-lockfile
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      - name: Lint, typecheck, test, build and synth what changed
+        run: pnpm nx affected -t lint typecheck test build synth
+        env:
+          SEATSYNC_ALERT_EMAIL: alerts@example.com # synth only; nothing is deployed from this job
+      - run: pnpm format:check
+      - run: dotnet format SeatSync.slnx --verify-no-changes
+      - name: Generated contracts match their schemas
+        run: pnpm nx run contracts:generate && pnpm nx run contracts:check
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job ask GitHub for the OIDC token AWS trusts
+    concurrency:
+      group: deploy
+      cancel-in-progress: false # never stop a CloudFormation deploy halfway
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: pnpm install --frozen-lockfile
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Deploy all stacks
+        run: pnpm nx run infra:deploy
+        env:
+          SEATSYNC_ALERT_EMAIL: ${{ secrets.SEATSYNC_ALERT_EMAIL }}
+
+      - name: Smoke test the deployed API
+        run: |
+          api=$(jq -r '."SeatSync-Shared".ApiUrl' infra/cdk.out/outputs.json)
+          for service in catalog booking analytics payments; do
+            curl -fsS --retry 3 --retry-all-errors "${api}/${service}/health"
+            echo
+          done
+          status=$(curl -s -o /dev/null -w '%{http_code}' "${api}/booking/me")
+          echo "GET /booking/me without a token -> $status"
+          test "$status" = 401

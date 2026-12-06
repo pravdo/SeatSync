@@ -16,9 +16,23 @@
     },
     "typecheck": {
       "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": ["default", "^default"],
       "options": { "command": "tsc -p infra/tsconfig.json" }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["synth"],
+      "options": {
+        "cwd": "infra",
+        "command": "cdk deploy --all --app cdk.out --require-approval never --outputs-file cdk.out/outputs.json"
+      }
+    },
+    "deploy-github": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["synth"],
+      "options": {
+        "cwd": "infra",
+        "command": "cdk deploy SeatSync-GitHub --app cdk.out --require-approval never"
+      }
     }
   }
 }
