@@ -1,0 +1,13 @@
+{
+  "name": "shared-nest",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared-nest/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p libs/shared-nest/tsconfig.json" }
+    }
+  }
+}

@@ -34,6 +34,7 @@
     "@schematics/angular": "~22.2.0",
     "@swc/helpers": "~0.5.18",
     "@types/aws-lambda": "^8.10.164",
+    "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
     "@typescript-eslint/utils": "^8.58.0",
     "@vitest/coverage-v8": "^4.0.0",
@@ -81,7 +82,9 @@
     "@nestjs/common": "^12.0.0",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",
+    "aws-jwt-verify": "^5.2.1",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "~7.8.0"
+    "rxjs": "~7.8.0",
+    "zod": "^4.6.7"
   }
 }

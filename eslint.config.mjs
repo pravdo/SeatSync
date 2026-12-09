@@ -14,7 +14,11 @@ const eslintConfig = [
         "error",
         {
           enforceBuildableLibDependency: true,
-          allow: ["^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$"],
+          allow: [
+            "^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$",
+            // Build config shared by the Nest services' webpack.config.js files.
+            "^.*/libs/shared-nest/webpack\\.cjs$",
+          ],
           depConstraints: [
             {
               sourceTag: "*",

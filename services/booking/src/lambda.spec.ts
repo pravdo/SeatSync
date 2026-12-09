@@ -3,6 +3,7 @@ import type {
   APIGatewayProxyStructuredResultV2,
   Context,
 } from "aws-lambda";
+import { TEST_ENV } from "@seatsync/shared-nest/testing";
 import { handler } from "./lambda";
 
 // The smallest HTTP API (payload v2) event API Gateway sends for GET /booking/health.
@@ -21,6 +22,10 @@ const event = {
 } as unknown as APIGatewayProxyEventV2;
 
 describe("Lambda handler", () => {
+  beforeAll(() => {
+    Object.assign(process.env, TEST_ENV);
+  });
+
   it("serves the health endpoint from an API Gateway event", async () => {
     const result = (await handler(event, {} as Context)) as APIGatewayProxyStructuredResultV2;
 

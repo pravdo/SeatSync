@@ -18,7 +18,9 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@seatsync/contracts": ["./libs/contracts/src/index.ts"]
+      "@seatsync/contracts": ["./libs/contracts/src/index.ts"],
+      "@seatsync/shared-nest": ["./libs/shared-nest/src/index.ts"],
+      "@seatsync/shared-nest/testing": ["./libs/shared-nest/src/testing.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

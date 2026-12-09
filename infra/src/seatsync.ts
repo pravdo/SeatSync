@@ -29,7 +29,13 @@ export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions
     // Stack traces point at the TypeScript source instead of the bundle.
     environment: { NODE_OPTIONS: "--enable-source-maps" },
   };
-  const services = [
+  const services: {
+    service: string;
+    runtime: Runtime;
+    handler: string;
+    code: Code;
+    environment?: Record<string, string>;
+  }[] = [
     { service: "catalog", ...node, code: code.catalog },
     { service: "booking", ...node, code: code.booking },
     { service: "analytics", ...node, code: code.analytics },
@@ -47,6 +53,12 @@ export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions
         ...props,
         api: shared.api,
         jwtAuthorizer: shared.jwtAuthorizer,
+        // Every service verifies tokens itself too, against the same pool and client.
+        environment: {
+          ...props.environment,
+          COGNITO_USER_POOL_ID: shared.userPool.userPoolId,
+          COGNITO_CLIENT_ID: shared.webClient.userPoolClientId,
+        },
       }),
   );
 
