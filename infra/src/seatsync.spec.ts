@@ -74,6 +74,16 @@ describe("SeatSync infrastructure", () => {
     expect(runtimes).toEqual(["nodejs24.x", "nodejs24.x", "nodejs24.x", "dotnet10"]);
   });
 
+  it("gives every service the user pool and client to verify tokens against", () => {
+    for (const stack of serviceStacks) {
+      const fn = Object.values(template(stack).findResources("AWS::Lambda::Function"))[0];
+      const variables = fn.Properties.Environment.Variables;
+      expect(Object.keys(variables)).toEqual(
+        expect.arrayContaining(["COGNITO_USER_POOL_ID", "COGNITO_CLIENT_ID"]),
+      );
+    }
+  });
+
   it("lets each function write only to its own log group", () => {
     const policies = template(serviceStacks[0]).findResources("AWS::IAM::Policy");
     const statements = Object.values(policies).flatMap(

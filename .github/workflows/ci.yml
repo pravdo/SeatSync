@@ -78,10 +78,16 @@ jobs:
       - name: Smoke test the deployed API
         run: |
           api=$(jq -r '."SeatSync-Shared".ApiUrl' infra/cdk.out/outputs.json)
+          id="smoke-${GITHUB_RUN_ID}"
           for service in catalog booking analytics payments; do
-            curl -fsS --retry 3 --retry-all-errors "${api}/${service}/health"
+            # Each service must answer and echo the correlation ID it was sent.
+            curl -fsS --retry 3 --retry-all-errors -D headers.txt -H "x-correlation-id: $id" \
+              "${api}/${service}/health"
             echo
+            grep -qi "^x-correlation-id: $id" headers.txt
           done
-          status=$(curl -s -o /dev/null -w '%{http_code}' "${api}/booking/me")
-          echo "GET /booking/me without a token -> $status"
-          test "$status" = 401
+          for service in booking payments; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "${api}/${service}/me")
+            echo "GET /${service}/me without a token -> $status"
+            test "$status" = 401
+          done

@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { createSeatSyncApp, type SeatSyncAppOptions } from "@seatsync/shared-nest";
 import { HealthController } from "./api/health.controller";
 import { SERVICE_NAME } from "./service";
 
@@ -8,9 +8,7 @@ import { SERVICE_NAME } from "./service";
 })
 export class AppModule {}
 
-/** The app with its /<service> prefix, used by both the local server and the Lambda handler. */
-export async function createApp() {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix(SERVICE_NAME);
-  return app;
+/** The service app, used by the local server, the Lambda handler and tests. */
+export function createApp(options: Omit<SeatSyncAppOptions, "service"> = {}) {
+  return createSeatSyncApp(AppModule, { service: SERVICE_NAME, ...options });
 }
