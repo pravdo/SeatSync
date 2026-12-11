@@ -42,7 +42,18 @@
         "development": {
           "optimization": false,
           "extractLicenses": false,
-          "sourceMap": true
+          "sourceMap": true,
+          "assets": [
+            {
+              "glob": "**/*",
+              "input": "apps/web/public"
+            },
+            {
+              "glob": "config.json",
+              "input": "apps/web/local",
+              "output": "/"
+            }
+          ]
         }
       }
     },
@@ -60,7 +71,11 @@
         "development": {
           "buildTarget": "web:build:development"
         }
-      }
+      },
+      "options": {
+        "proxyConfig": "apps/web/proxy.conf.json"
+      },
+      "dependsOn": ["local-config"]
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -86,6 +101,13 @@
       "options": {
         "cwd": "{projectRoot}",
         "command": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json"
+      }
+    },
+    "local-config": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node apps/web/scripts/local-config.mjs"
       }
     }
   }

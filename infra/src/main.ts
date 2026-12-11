@@ -11,7 +11,7 @@ if (!alertEmail) {
   );
 }
 
-// Built by `nx run infra:synth`, which builds the services first.
+// Built by `nx run infra:synth`, which builds the services and the web app first.
 const root = path.resolve(import.meta.dirname, "../..");
 const asset = (dir: string) => Code.fromAsset(path.join(root, dir));
 
@@ -24,4 +24,5 @@ addSeatSync(new App(), {
     analytics: asset("dist/services/analytics"),
     payments: asset("services/payments/src/Payments.Api/bin/Release/net10.0/publish"),
   },
+  siteDir: path.join(root, "dist/apps/web/browser"),
 });

@@ -5,6 +5,7 @@ import { config } from "./config.ts";
 import { GitHubStack } from "./github-stack.ts";
 import { ServiceStack } from "./service-stack.ts";
 import { SharedStack } from "./shared-stack.ts";
+import { WebContentStack } from "./web-content-stack.ts";
 import { WebStack } from "./web-stack.ts";
 
 export interface SeatSyncOptions {
@@ -12,10 +13,12 @@ export interface SeatSyncOptions {
   alertEmail: string;
   /** The deployment package for each service. */
   code: Record<"catalog" | "booking" | "analytics" | "payments", Code>;
+  /** The built Angular app. */
+  siteDir: string;
 }
 
 /** Adds every SeatSync stack to the app. Used by main.ts and by the tests. */
-export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions) {
+export function addSeatSync(app: App, { env, alertEmail, code, siteDir }: SeatSyncOptions) {
   const web = new WebStack(app, "SeatSync-Web", { env });
   const shared = new SharedStack(app, "SeatSync-Shared", {
     env,
@@ -62,10 +65,23 @@ export function addSeatSync(app: App, { env, alertEmail, code }: SeatSyncOptions
       }),
   );
 
+  const webContent = new WebContentStack(app, "SeatSync-WebContent", {
+    env,
+    bucket: web.bucket,
+    distribution: web.distribution,
+    siteDir,
+    appConfig: {
+      apiUrl: shared.api.apiEndpoint,
+      userPoolId: shared.userPool.userPoolId,
+      clientId: shared.webClient.userPoolClientId,
+      authUrl: shared.authUrl,
+    },
+  });
+
   const github = new GitHubStack(app, "SeatSync-GitHub", { env, ...config.github });
 
   for (const [key, value] of Object.entries(config.tags)) Tags.of(app).add(key, value);
   Validations.of(app).addPlugins(new AwsSolutionsChecks(app));
 
-  return { web, shared, serviceStacks, github };
+  return { web, shared, serviceStacks, webContent, github };
 }

@@ -1,5 +1,29 @@
-<header>
-  <h1>SeatSync</h1>
+<header class="shell">
+  <a class="brand" routerLink="/">SeatSync</a>
+  <nav aria-label="Main">
+    <a routerLink="/events" routerLinkActive="active">Events</a>
+    @if (session.signedIn()) {
+    <a routerLink="/tickets" routerLinkActive="active">My tickets</a>
+    @if (session.hasRole("organizer")) {
+    <a routerLink="/organizer" routerLinkActive="active">Organizer</a>
+    } }
+  </nav>
+  <div class="actions">
+    <button
+      type="button"
+      class="ghost"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      {{ theme.theme() === "dark" ? "☀" : "☾" }}
+    </button>
+    @if (session.user(); as user) {
+    <a routerLink="/account" class="email">{{ user.email }}</a>
+    <button type="button" class="ghost" (click)="session.signOut()">Sign out</button>
+    } @else {
+    <button type="button" (click)="session.signIn()">Sign in</button>
+    }
+  </div>
 </header>
 <main>
   <router-outlet />

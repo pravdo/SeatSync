@@ -14,19 +14,20 @@ writeFileSync(path.join(dir, "placeholder.txt"), "test");
 const code = () => Code.fromAsset(dir);
 
 const app = new App();
-const { web, shared, serviceStacks, github } = addSeatSync(app, {
+const { web, shared, serviceStacks, webContent, github } = addSeatSync(app, {
   env: { account: "111111111111", region: "eu-central-1" },
   alertEmail: "alerts@example.com",
   code: { catalog: code(), booking: code(), analytics: code(), payments: code() },
+  siteDir: dir,
 });
 // Synth runs cdk-nag; it throws if any finding is not acknowledged with a reason.
 const assembly = app.synth();
 const template = (stack: Stack) => Template.fromStack(stack);
-const allStacks = [web, shared, ...serviceStacks, github];
+const allStacks = [web, shared, ...serviceStacks, webContent, github];
 
 describe("SeatSync infrastructure", () => {
   it("passes cdk-nag (AwsSolutions) with no unacknowledged findings", () => {
-    expect(assembly.stacks).toHaveLength(7);
+    expect(assembly.stacks).toHaveLength(8);
   });
 
   it("keeps every log group for 14 days", () => {
@@ -136,6 +137,40 @@ describe("SeatSync infrastructure", () => {
       },
     });
     site.resourceCountIs("AWS::CloudFront::OriginAccessControl", 1);
+  });
+
+  it("signs users in on Cognito's managed login page, returning to the site or localhost", () => {
+    const auth = template(shared);
+    auth.hasResourceProperties("AWS::Cognito::UserPoolDomain", {
+      Domain: "seatsync-pravdo",
+      ManagedLoginVersion: 2,
+    });
+    auth.hasResourceProperties("AWS::Cognito::ManagedLoginBranding", {
+      UseCognitoProvidedValues: true,
+    });
+    const client = Object.values(auth.findResources("AWS::Cognito::UserPoolClient"))[0];
+    expect(JSON.stringify(client.Properties.CallbackURLs)).toContain("http://localhost:4200");
+    expect(client.Properties.CallbackURLs).toHaveLength(2);
+  });
+
+  it("sends security headers with every page", () => {
+    template(web).hasResourceProperties("AWS::CloudFront::Distribution", {
+      DistributionConfig: {
+        DefaultCacheBehavior: { ResponseHeadersPolicyId: Match.anyValue() },
+      },
+    });
+  });
+
+  it("uploads the site plus a config.json pointing at the API and Cognito, then refreshes the CDN", () => {
+    const deployment = Object.values(
+      template(webContent).findResources("Custom::CDKBucketDeployment"),
+    )[0].Properties;
+    expect(deployment.SourceMarkers).toHaveLength(2);
+    expect(JSON.stringify(deployment.SourceMarkers[1])).toMatch(
+      /ApiEndpoint.*Users.*UsersWebClient.*UsersSignIn/,
+    );
+    expect(deployment.DistributionPaths).toEqual(["/*"]);
+    expect(deployment.SystemMetadata["cache-control"]).toBe("no-cache");
   });
 
   it("lets only GitHub Actions on pravdo/SeatSync main assume the deploy role", () => {

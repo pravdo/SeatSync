@@ -7,6 +7,8 @@ export const config = {
   monthlyBudgetUsd: 25,
   logRetention: RetentionDays.TWO_WEEKS,
   localWebOrigin: "http://localhost:4200",
+  /** Must be unique in the region: <prefix>.auth.eu-central-1.amazoncognito.com */
+  signInDomainPrefix: "seatsync-pravdo",
   /** Caps requests per second across the whole API, so a runaway client can't run up a bill. */
   apiThrottle: { rateLimit: 50, burstLimit: 100 },
   /** Where CI deploys from (see GitHubStack). */
