@@ -17,7 +17,9 @@ import {
 import { CfnBudget } from "aws-cdk-lib/aws-budgets";
 import {
   AccountRecovery,
+  CfnManagedLoginBranding,
   FeaturePlan,
+  ManagedLoginVersion,
   OAuthScope,
   UserPool,
   type UserPoolClient,
@@ -39,6 +41,8 @@ export class SharedStack extends Stack {
   readonly eventBus: EventBus;
   readonly userPool: UserPool;
   readonly webClient: UserPoolClient;
+  /** Cognito's hosted sign-in page, e.g. https://seatsync-pravdo.auth.eu-central-1.amazoncognito.com */
+  readonly authUrl: string;
 
   constructor(scope: Construct, id: string, props: SharedStackProps) {
     super(scope, id, props);
@@ -86,7 +90,8 @@ export class SharedStack extends Stack {
       corsPreflight: {
         allowOrigins: origins,
         allowMethods: [CorsHttpMethod.ANY],
-        allowHeaders: ["authorization", "content-type"],
+        allowHeaders: ["authorization", "content-type", "x-correlation-id"],
+        exposeHeaders: ["x-correlation-id"],
         maxAge: Duration.days(1),
       },
     });
@@ -146,7 +151,20 @@ export class SharedStack extends Stack {
       })),
     });
 
+    const domain = this.userPool.addDomain("SignIn", {
+      cognitoDomain: { domainPrefix: config.signInDomainPrefix },
+      managedLoginVersion: ManagedLoginVersion.NEWER_MANAGED_LOGIN,
+    });
+    // The new managed login page shows nothing until it has a branding style.
+    new CfnManagedLoginBranding(this, "SignInBranding", {
+      userPoolId: this.userPool.userPoolId,
+      clientId: this.webClient.userPoolClientId,
+      useCognitoProvidedValues: true,
+    });
+    this.authUrl = domain.baseUrl();
+
     new CfnOutput(this, "ApiUrl", { value: this.api.apiEndpoint });
+    new CfnOutput(this, "AuthUrl", { value: this.authUrl });
     new CfnOutput(this, "UserPoolId", { value: this.userPool.userPoolId });
     new CfnOutput(this, "WebClientId", { value: this.webClient.userPoolClientId });
 

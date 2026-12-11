@@ -4,12 +4,12 @@
   "sourceRoot": "infra/src",
   "projectType": "application",
   "tags": [],
-  "implicitDependencies": ["catalog", "booking", "analytics", "Payments.Api"],
+  "implicitDependencies": ["catalog", "booking", "analytics", "Payments.Api", "web"],
   "targets": {
     "synth": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        { "projects": ["catalog", "booking", "analytics"], "target": "build" },
+        { "projects": ["catalog", "booking", "analytics", "web"], "target": "build" },
         { "projects": ["Payments.Api"], "target": "publish" }
       ],
       "options": { "cwd": "infra", "command": "cdk synth --quiet" }

@@ -1,0 +1,6 @@
+{
+  "/catalog": { "target": "http://localhost:3001" },
+  "/booking": { "target": "http://localhost:3002" },
+  "/analytics": { "target": "http://localhost:3003" },
+  "/payments": { "target": "http://localhost:3004" }
+}

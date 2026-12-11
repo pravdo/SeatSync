@@ -45,3 +45,6 @@ blob-report/
 __screenshots__/
 vitest.config.*.timestamp*
 .vitest
+
+# local web config (pnpm nx run web:local-config)
+apps/web/local/

@@ -75,7 +75,7 @@ jobs:
         env:
           SEATSYNC_ALERT_EMAIL: ${{ secrets.SEATSYNC_ALERT_EMAIL }}
 
-      - name: Smoke test the deployed API
+      - name: Smoke test the deployed site and API
         run: |
           api=$(jq -r '."SeatSync-Shared".ApiUrl' infra/cdk.out/outputs.json)
           id="smoke-${GITHUB_RUN_ID}"
@@ -91,3 +91,8 @@ jobs:
             echo "GET /${service}/me without a token -> $status"
             test "$status" = 401
           done
+          site=$(jq -r '."SeatSync-Web".SiteUrl' infra/cdk.out/outputs.json)
+          # The site serves the app, its runtime config (pointing at this API) and security headers.
+          curl -fsS --retry 3 --retry-all-errors -D headers.txt -o /dev/null "${site}/events"
+          grep -qi "^strict-transport-security:" headers.txt
+          curl -fsS "${site}/config.json" | jq -e --arg api "$api" '.apiUrl == $api'
